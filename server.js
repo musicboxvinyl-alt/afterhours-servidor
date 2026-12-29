@@ -24,4 +24,20 @@ class Mundo extends Room {
 const juego = new Server();
 juego.define('mundo', Mundo);
 const puerto = Number(process.env.PORT) || 2567;
-juego.listen(puerto).then(() => console.log('Servidor listo en el puerto ' + puerto));
+juego.listen(puerto).then(() => {
+  // permite que la página de Netlify (otro dominio) se conecte (CORS)
+  const web = juego.transport.server;
+  const originales = web.listeners('request').slice();
+  web.removeAllListeners('request');
+  web.on('request', (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Content-Type, Authorization');
+    res.setHeader('Vary', 'Origin');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+    if (req.url === '/') return res.end('Servidor AFTERHOURS funcionando');
+    originales.forEach(f => f.call(web, req, res));
+  });
+  console.log('Servidor listo en el puerto ' + puerto + ' (CORS activo, rutas: ' + originales.length + ')');
+});

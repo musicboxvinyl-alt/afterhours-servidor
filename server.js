@@ -1,4 +1,3 @@
-const http = require('http'), fs = require('fs'), path = require('path');
 const { Server, Room } = require('colyseus');
 
 class Mundo extends Room {
@@ -24,10 +23,5 @@ class Mundo extends Room {
 
 const juego = new Server();
 juego.define('mundo', Mundo);
-juego.listen(Number(process.env.PORT) || 2567); // el hosting asigna PORT
-
-// solo en tu computadora: sirve el juego (en internet lo sirve Netlify)
-if (!process.env.PORT) http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
-}).listen(3000, () => console.log('Juego en http://localhost:3000'));
+const puerto = Number(process.env.PORT) || 2567;
+juego.listen(puerto).then(() => console.log('Servidor listo en el puerto ' + puerto));
